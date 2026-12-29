@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#100e20" />
+    <title>Fantasy Clash — Mana Blade Shield</title>
+    <link rel="stylesheet" href="game.css" />
+    <script src="icons.js" defer></script>
+    <script src="game.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <h1><span data-icon="crest"></span>Fantasy <em>Clash</em></h1>
+      <nav aria-label="Game controls">
+        <button
+          id="sound"
+          aria-label="Sound"
+          aria-pressed="false"
+          title="Turn sound on"
+        >
+          <span data-icon="muted"></span>
+        </button>
+        <button id="restart" aria-label="Restart duel" title="Restart duel">
+          <span data-icon="reset"></span>
+        </button>
+        <button id="help" aria-label="How to play">
+          <span data-icon="book"></span><span>How to play</span>
+        </button>
+      </nav>
+    </header>
+    <main>
+      <section class="arena" aria-label="Battle arena">
+        <div class="sky"></div>
+        <div id="sparks" aria-hidden="true"></div>
+        <div class="hud">
+          <div class="player">
+            <div class="name">You</div>
+            <div id="you" class="hearts"></div>
+          </div>
+          <div class="round">
+            <span>Round <b id="round">01</b></span>
+          </div>
+          <div class="player enemy">
+            <div class="name">Rival</div>
+            <div id="rival" class="hearts"></div>
+          </div>
+        </div>
+        <div class="fighter left">
+          <img src="assets/hero.webp" alt="Blue knight" draggable="false" />
+          <div class="reveal"></div>
+        </div>
+        <div class="fighter right">
+          <img src="assets/rival.webp" alt="Crimson knight" draggable="false" />
+          <div class="reveal"></div>
+        </div>
+        <div class="versus" aria-hidden="true">VS</div>
+        <div class="impact" aria-hidden="true"></div>
+        <div id="outcome" role="status" aria-live="polite"></div>
+      </section>
+      <section class="deck" aria-labelledby="prompt">
+        <div class="flourish">
+          <i></i>
+          <h2 id="prompt">Choose your move</h2>
+          <i></i>
+        </div>
+        <div class="moves">
+          <button class="move shield" data-move="Shield" aria-keyshortcuts="1">
+            <span data-icon="Shield"></span
+            ><span class="words">Shield<small>Beats Blade</small></span
+            ><kbd>1</kbd>
+          </button>
+          <button class="move magic" data-move="Magic" aria-keyshortcuts="2">
+            <span data-icon="Magic"></span
+            ><span class="words">Magic<small>Beats Shield</small></span
+            ><kbd>2</kbd>
+          </button>
+          <button class="move blade" data-move="Blade" aria-keyshortcuts="3">
+            <span data-icon="Blade"></span
+            ><span class="words">Blade<small>Beats Magic</small></span
+            ><kbd>3</kbd>
+          </button>
+        </div>
+        <button id="again" hidden>
+          <span data-icon="reset"></span>Play again
+        </button>
+      </section>
+    </main>
+    <dialog id="guide" aria-labelledby="guide-title">
+      <form method="dialog">
+        <button class="close" aria-label="Close">×</button>
+        <h2 id="guide-title">How to play</h2>
+        <p>
+          Take all three of your rival’s hearts to win. Pick a move and your
+          rival will play one at random.
+        </p>
+        <div class="rule">
+          <span data-icon="Shield"></span> Shield blocks Blade
+        </div>
+        <div class="rule">
+          <span data-icon="Magic"></span> Magic breaks Shield
+        </div>
+        <div class="rule">
+          <span data-icon="Blade"></span> Blade cuts through Magic
+        </div>
+        <p>
+          Lose a round and you lose a heart. Matching moves are a draw. Both
+          fighters keep their hearts.
+        </p>
+        <p class="hint">Use keys 1, 2, and 3 or tap a move.</p>
+        <button class="primary">Got it</button>
+      </form>
+    </dialog>
+    <dialog id="confirm" aria-labelledby="reset-title">
+      <form method="dialog">
+        <h2 id="reset-title">Restart duel?</h2>
+        <p>Both fighters will return to three hearts in round one.</p>
+        <div class="actions">
+          <button value="cancel">Keep playing</button
+          ><button class="primary" value="restart">Restart</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
