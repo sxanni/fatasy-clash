@@ -149,7 +149,7 @@ nav [data-icon],
   pointer-events: none;
 }
 .sky {
-  background: url(assets/arena.webp) center/100% 100% no-repeat;
+  background: var(--arena) center/100% 100% no-repeat;
   z-index: -3;
 }
 .arena:before {
@@ -994,15 +994,15 @@ dialog .hint {
 }
 /* Frame the duel from over the player's shoulder. */
 .arena .left {
-  left: 24%;
-  width: min(34vw, 67cqh);
-  bottom: 11.6%;
+  left: 26%;
+  width: min(36vw, 70cqh);
+  bottom: 6%;
   z-index: 2;
 }
 .arena .right {
-  left: 74%;
-  width: min(27vw, 54cqh);
-  bottom: 20.3%;
+  left: 68%;
+  width: min(24vw, 47cqh);
+  bottom: 21%;
 }
 .arena .left:before {
   bottom: 1%;
@@ -1508,17 +1508,17 @@ dialog .hint {
 }
 @media (max-aspect-ratio: 1/1) {
   .arena .left {
-    width: 50vw;
-    left: 24%;
-    bottom: 14%;
+    width: 52vw;
+    left: 26%;
+    bottom: 8%;
   }
   .arena .right {
-    width: 40vw;
-    left: 77%;
-    bottom: 22%;
+    width: 39vw;
+    left: 72%;
+    bottom: 24%;
   }
   .arena .versus {
-    top: 58%;
+    top: 51%;
     font-size: 14vw;
   }
   .arena:not(.showing).resolved #outcome {
@@ -1542,12 +1542,12 @@ dialog .hint {
 }
 @media (max-width: 660px) {
   .arena .left {
-    width: min(50vw, 46cqh);
-    bottom: 17.8%;
+    width: min(54vw, 51cqh);
+    bottom: 8%;
   }
   .arena .right {
-    width: min(42vw, 45cqh);
-    bottom: 22%;
+    width: min(39vw, 39cqh);
+    bottom: 24%;
   }
   #mode {
     min-width: 34px;
@@ -1668,5 +1668,315 @@ dialog .hint {
   .arena .fighter img,
   #cinema {
     animation: none !important;
+  }
+}
+
+.arena .fighter:before {
+  height: 7%;
+  bottom: 2.5%;
+  background: radial-gradient(
+    ellipse closest-side,
+    #0a051ae8,
+    #180d339e 64%,
+    transparent
+  );
+}
+.arena .right:before {
+  bottom: -2%;
+}
+.arena.looping #outcome {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+#backToArena {
+  z-index: 3;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: #16112ee8;
+  color: var(--cream);
+  font-size: 28px;
+  width: 38px;
+  height: 38px;
+  border: 2px solid #ffcf82;
+  border-radius: 4px;
+}
+#backToArena:hover {
+  color: var(--gold);
+  background: #281e45;
+}
+@media (max-width: 660px) {
+  #backToArena {
+    width: 32px;
+    height: 32px;
+    top: 5px;
+    right: 5px;
+    font-size: 25px;
+  }
+  .arena.looping ~ .deck h2 {
+    font-size: min(7vw, 32px);
+  }
+}
+
+.arena.looping ~ .deck .flourish {
+  gap: 10px;
+}
+.arena.looping ~ .deck .flourish i {
+  width: min(12%, 90px);
+}
+@media (max-width: 660px) {
+  .arena.looping ~ .deck .flourish i {
+    display: none;
+  }
+  .arena.looping ~ .deck .flourish #prompt {
+    font-size: min(7.3vw, 32px);
+    white-space: nowrap;
+  }
+  .arena:not(.showing).resolved .left .reveal {
+    left: 7%;
+  }
+}
+
+:root {
+  --arena: url(assets/arena.webp);
+  --frost: url(assets/frost.webp);
+  --shrine: url(assets/shrine.webp);
+  --ember: url(assets/ember.webp);
+  --ruins: url(assets/ruins.webp);
+  --roofs: url(assets/roofs.webp);
+  --rush: url(assets/rush.webp);
+}
+.arena[data-scene="frost"] .sky {
+  background-image: var(--frost);
+}
+.arena[data-scene="shrine"] .sky {
+  background-image: var(--shrine);
+}
+.arena[data-scene="ember"] .sky {
+  background-image: var(--ember);
+}
+.arena[data-scene="ruins"] .sky {
+  background-image: var(--ruins);
+}
+.arena[data-scene="roofs"] .sky {
+  background-image: var(--roofs);
+}
+.arena[data-scene="rush"] .sky {
+  background-image: var(--rush);
+}
+
+.arena[data-scene]:not([data-scene="arena"]) .sky {
+  background-position: center;
+  background-size: max(100%, 175cqh) 100%;
+}
+.arena[data-scene="rush"] #sparks {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .arena[data-scene="rush"] .sky:after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: inherit;
+    animation: rushZoom 0.52s linear infinite;
+  }
+  @keyframes rushZoom {
+    from {
+      transform: scale(1);
+      opacity: 0;
+    }
+    36% {
+      opacity: 0.58;
+    }
+    to {
+      transform: scale(1.37);
+      opacity: 0;
+    }
+  }
+}
+#arenas {
+  color: var(--gold);
+  padding: 0 13px;
+}
+#arenas svg {
+  width: 22px;
+  height: 22px;
+}
+#locations {
+  width: min(720px, 94vw);
+  padding: clamp(16px, 3vw, 30px);
+}
+#locations .close {
+  height: 34px;
+  min-width: 34px;
+  font-size: 29px;
+}
+#gallery {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 18px;
+}
+#gallery button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: end;
+  padding: 9px 11px;
+  aspect-ratio: 1.82;
+  min-height: 70px;
+  background:
+    linear-gradient(transparent 40%, #100a21ef),
+    var(--scene) center/cover;
+  border: 2px solid #63527d;
+  border-radius: 5px;
+  text-shadow: 1px 2px 2px #100822;
+  font-size: clamp(18px, 3.6vw, 24px);
+  text-align: left;
+}
+#gallery button:last-child {
+  grid-column: span 3;
+  aspect-ratio: 6;
+  background-size: 100% 100%;
+}
+#gallery button:is(:hover, [aria-pressed="true"]) {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+#gallery [aria-pressed="true"]:after {
+  content: "";
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  background: var(--gold);
+  width: 14px;
+  height: 14px;
+  box-shadow: 0 0 0 2px #221833;
+  clip-path: polygon(
+    0 33%,
+    33% 33%,
+    33% 0,
+    66% 0,
+    66% 33%,
+    100% 33%,
+    100% 66%,
+    66% 66%,
+    66% 100%,
+    33% 100%,
+    33% 66%,
+    0 66%
+  );
+}
+.testPanel {
+  border-top: 1px solid #584873;
+  margin-top: 20px;
+  padding-top: 16px;
+}
+.testPanel h2 {
+  font-size: 31px;
+}
+.testPanel p {
+  font-size: 20px;
+  margin: 6px 0 14px;
+}
+#tests {
+  display: flex;
+  gap: 10px;
+}
+#tests button,
+#testResult,
+#exitTest {
+  background: #211c36;
+  border: 2px solid #73618d;
+  padding: 8px 12px;
+  border-radius: 5px;
+}
+#tests button {
+  flex: 1;
+}
+#tests button:hover,
+#exitTest:hover,
+#testResult:hover {
+  border-color: var(--gold);
+}
+#tests [value="win"],
+#testResult {
+  color: #8aeeff;
+}
+#tests [value="loss"] {
+  color: #ff989d;
+}
+#tests [value="draw"] {
+  color: var(--gold);
+}
+.arena[data-test] .player {
+  display: none;
+}
+#testResult,
+#exitTest {
+  font-size: clamp(18px, 2vw, 26px);
+  min-height: 38px;
+}
+@media (max-width: 850px) {
+  #arenas span {
+    display: none;
+  }
+  #arenas {
+    padding: 0;
+  }
+  #arenas svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+@media (max-width: 510px) {
+  #gallery {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+  #gallery button:last-child {
+    grid-column: span 2;
+    aspect-ratio: 4;
+  }
+  #gallery button {
+    padding: 7px;
+  }
+  #locations h2 {
+    font-size: 30px;
+  }
+  .testPanel p {
+    font-size: 18px;
+  }
+  .testPanel {
+    margin-top: 14px;
+    padding-top: 10px;
+  }
+  #testResult,
+  #exitTest {
+    padding: 5px 8px;
+  }
+}
+@media (max-width: 400px) {
+  header {
+    padding: 0 2.5vw;
+  }
+  nav {
+    gap: 4px;
+  }
+  nav button {
+    min-width: 31px;
+  }
+  h1 {
+    font-size: min(7vw, 27px);
+  }
+}
+@media (max-width: 350px) {
+  nav button {
+    min-width: 28px;
+  }
+  h1 {
+    font-size: 6.5vw;
   }
 }

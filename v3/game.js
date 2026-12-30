@@ -8,6 +8,18 @@ const guide = find("#guide");
 const confirmReset = find("#confirm");
 const audioButton = find("#sound");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const locations = find("#locations");
+const stages = {
+  arena: "Sunset Bridge",
+  frost: "Frostkeep",
+  shrine: "Sakura Pass",
+  ember: "Emberfall",
+  ruins: "Mossgate",
+  roofs: "Neon Heights",
+  rush: "Overdrive",
+};
+const outcomes = ["win", "loss", "draw"];
+let testResult = location.hash === "#shuffle" ? "win" : "";
 let audio;
 let sound = false;
 let life, round, busy, revealTimer, readyTimer;
@@ -71,7 +83,9 @@ function reset() {
   statusLine.replaceChildren();
   find(".moves").hidden = false;
   again.hidden = true;
-  find("#prompt").textContent = "Choose your move";
+  find("#prompt").textContent = testResult
+    ? "Shuffle test / Pick a move"
+    : "Choose your move";
   choices.forEach((button) => button.classList.remove("chosen"));
   renderLife();
   showRound();
@@ -82,13 +96,20 @@ function badge(side, move) {
 }
 function play(move) {
   if (busy || !again.hidden || document.querySelector("dialog[open]")) return;
+  closeCard();
   busy = true;
   const id = ++activePlay;
   const practice = shieldPreview && move === "Shield";
   shieldPreview = false;
   const rival = practice
     ? "Blade"
-    : choices[Math.floor(Math.random() * choices.length)].dataset.move;
+    : testResult === "win"
+      ? strikes[move]
+      : testResult === "loss"
+        ? Object.keys(strikes).find((other) => strikes[other] === move)
+        : testResult === "draw"
+          ? move
+          : choices[Math.floor(Math.random() * choices.length)].dataset.move;
   const result =
     move === rival ? "draw" : strikes[move] === rival ? "win" : "loss";
   const finished =
@@ -100,7 +121,17 @@ function play(move) {
       ? highlights[0]
       : nextCut(move, result);
   const entry = warm(clip);
-  if (entry) trimCuts(clip);
+  let shown = 0;
+  let backup;
+  if (entry && !practice && !entry.ready) {
+    const state = rotation(move, result);
+    backup =
+      state.queue.find(
+        (c) => c !== clip && c !== state.last && cuts.get(c)?.ready,
+      ) || state.queue.find((c) => c !== clip && c !== state.last);
+    if (backup && !navigator.connection?.saveData) warm(backup);
+  }
+  if (entry) trimCuts(clip, backup);
   showRound();
   statusLine.replaceChildren();
   arena.dataset.action = move;
@@ -117,8 +148,8 @@ function play(move) {
   function impact() {
     if (scored) return;
     scored = true;
-    if (result === "win") life.rival--;
-    if (result === "loss") life.you--;
+    if (!testResult && result === "win") life.rival--;
+    if (!testResult && result === "loss") life.you--;
     renderLife();
     find("#prompt").textContent = move + " vs. " + rival;
     const title = finished
@@ -140,14 +171,31 @@ function play(move) {
     arena.classList.add("resolved", result);
     effect(result);
   }
-  function returnToBridge() {
+  function returnToBridge(looping = false) {
     impact();
-    arena.className = "arena resolved " + result + (finished ? " final" : "");
+    if (looping && anime && !reduced.matches) {
+      arena.classList.add("looping");
+      find("#backToArena").hidden = false;
+    } else {
+      if (looping) closeCard();
+      arena.className = "arena resolved " + result + (finished ? " final" : "");
+    }
     find("#prompt").textContent = finished
       ? life.you
         ? "Duel won"
         : "Duel lost"
       : "Choose your next move";
+    if (arena.classList.contains("looping")) {
+      find("#prompt").textContent =
+        statusLine.firstChild.textContent +
+        " · " +
+        statusLine.lastChild.textContent;
+    }
+    if (testResult) {
+      find("#prompt").textContent = shown
+        ? move + " " + result + " / " + shown + " of 7"
+        : "Pixel battle / No clip counted";
+    }
     readyTimer = setTimeout(
       () => {
         choices.forEach((button) => {
@@ -161,7 +209,7 @@ function play(move) {
         } else round++;
         busy = false;
       },
-      reduced.matches ? 0 : 240,
+      reduced.matches || looping ? 0 : 240,
     );
   }
   function reveal() {
@@ -173,7 +221,23 @@ function play(move) {
     find("#prompt").textContent = "Moves locked";
     if (finished) {
       knockout(result, impact, returnToBridge);
-    } else if (!playHighlight(clip, impact, returnToBridge)) {
+    } else if (
+      !playHighlight(
+        practice ? clip : availableCut(clip),
+        impact,
+        returnToBridge,
+        practice
+          ? null
+          : () => {
+              shown = 7 - markShown(current);
+              const upcoming = nextCut(move, result);
+              if (!navigator.connection?.saveData) {
+                warm(upcoming);
+                trimCuts(upcoming);
+              }
+            },
+      )
+    ) {
       arena.className = "arena bridge";
       revealTimer = setTimeout(() => {
         impact();
@@ -194,8 +258,9 @@ function play(move) {
         reveal();
         return;
       }
+      if (testResult) find("#prompt").textContent = "Loading highlight...";
       if (practice) find("#prompt").textContent = "Preparing Shield test…";
-      const MAX_EXTRA_WAIT = practice ? 2200 : 400;
+      const MAX_EXTRA_WAIT = practice ? 2200 : testResult ? 4000 : 650;
       const proceed = () => {
         if (
           activePlay !== id ||
@@ -207,7 +272,16 @@ function play(move) {
         reveal();
       };
       revealTimer = setTimeout(proceed, MAX_EXTRA_WAIT);
-      entry.pending.then(proceed);
+      const checkReady = () => {
+        if (
+          entry.ready ||
+          cuts.get(backup)?.ready ||
+          (!cuts.has(clip) && !cuts.has(backup))
+        )
+          proceed();
+      };
+      entry.pending.then(checkReady);
+      cuts.get(backup)?.pending.then(checkReady);
     },
     reduced.matches ? 0 : 340,
   );
@@ -223,7 +297,7 @@ again.onclick = () => {
   choices[0].focus({ preventScroll: true });
 };
 function previewShield() {
-  reset();
+  setTest("");
   shieldPreview = true;
   updateMode(true);
   find("#prompt").textContent = "Try Shield vs. Blade";
@@ -233,20 +307,34 @@ find("#tryShield").onclick = () => {
   guide.close();
   previewShield();
 };
+function dismissHighlight() {
+  if (!arena.classList.contains("looping")) return;
+  closeCard();
+  arena.classList.remove("looping", "showing");
+  if (!testResult) find("#prompt").textContent = "Choose your next move";
+}
+find("#backToArena").onclick = dismissHighlight;
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !document.querySelector("dialog[open]"))
+    dismissHighlight();
+});
 function updateMode(value) {
   anime = value && !!window.ImageDecoder && !reduced.matches;
+  if (!anime) dismissHighlight();
   mode.setAttribute("aria-pressed", String(anime));
   mode.title = anime
     ? "Anime on · Switch to pixel battles"
     : "Pixel battles · Turn anime on";
-  if (anime) warm(highlights[0]);
-  else
-    for (const [clip, entry] of cuts) {
-      if (clip !== current) {
-        dispose(entry);
-        cuts.delete(clip);
-      }
+  if (anime) {
+    if (shieldPreview) warm(highlights[0]);
+    return;
+  }
+  for (const [clip, entry] of cuts) {
+    if (clip !== current) {
+      dispose(entry);
+      cuts.delete(clip);
     }
+  }
 }
 mode.onclick = () => {
   updateMode(!anime);
@@ -302,7 +390,64 @@ for (let i = 0; i < 30; i++) {
 reduced.addEventListener("change", () => {
   if (reduced.matches) updateMode(false);
 });
+function chooseScene(id) {
+  if (!Object.hasOwn(stages, id)) id = "arena";
+  arena.dataset.scene = id;
+  find("#arenas").title = stages[id] + " / Choose arena or test shuffle";
+  for (const tile of find("#gallery").children)
+    tile.setAttribute("aria-pressed", String(tile.value === id));
+  try {
+    sessionStorage.setItem("fc:arena", id);
+  } catch {}
+}
+for (const [id, name] of Object.entries(stages)) {
+  const tile = document.createElement("button");
+  tile.value = id;
+  tile.style.setProperty("--scene", "var(--" + id + ")");
+  tile.textContent = name;
+  find("#gallery").append(tile);
+}
+let scene = "arena";
+try {
+  scene = sessionStorage.getItem("fc:arena") || scene;
+} catch {}
+chooseScene(scene);
+
+function setTest(value) {
+  testResult = value;
+  arena.toggleAttribute("data-test", !!value);
+  find("#testResult").hidden = find("#exitTest").hidden = !value;
+  find("#testResult").textContent =
+    value.toUpperCase() + " " + String.fromCodePoint(0x21bb);
+  find("#testResult").setAttribute(
+    "aria-label",
+    value + " / Change practice result",
+  );
+  reset();
+  if (value) {
+    updateMode(true);
+    if (!anime)
+      find("#prompt").textContent = reduced.matches
+        ? "Reduced motion is on"
+        : "Use Chrome for GIFs";
+  }
+}
+find("#arenas").onclick = () => {
+  locations.returnValue = "";
+  locations.showModal();
+  find('#gallery [aria-pressed="true"]').focus({ preventScroll: true });
+};
+locations.onclose = () => {
+  const value = locations.returnValue;
+  if (outcomes.includes(value)) setTest(value);
+  else if (Object.hasOwn(stages, value)) chooseScene(value);
+};
+find("#exitTest").onclick = () => setTest("");
+find("#testResult").onclick = () => {
+  if (!busy) setTest(outcomes[(outcomes.indexOf(testResult) + 1) % 3]);
+};
 if (shieldPreview) previewShield();
+else if (testResult) setTest(testResult);
 else {
   reset();
   updateMode(!!window.ImageDecoder && !reduced.matches && navigator.onLine);

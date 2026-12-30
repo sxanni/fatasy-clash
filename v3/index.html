@@ -23,6 +23,18 @@
         >
           <span data-icon="muted"></span>
         </button>
+        <button
+          id="arenas"
+          title="Choose arena or test shuffle"
+          aria-label="Choose arena or test shuffle"
+          aria-haspopup="dialog"
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M1 3h22v18H1zm2 2v12l6-8 5 7 3-4 4 5V5zm12 2h3v3h-3z"
+            /></svg
+          ><span>Arenas</span>
+        </button>
         <button id="restart" aria-label="Restart duel" title="Restart duel">
           <span data-icon="reset"></span>
         </button>
@@ -54,9 +66,13 @@
             <div class="name">You</div>
             <div id="you" class="hearts"></div>
           </div>
+          <button id="testResult" hidden aria-label="Change practice outcome">
+            Win
+          </button>
           <div class="round">
             <span>Round <b id="round">01</b></span>
           </div>
+          <button id="exitTest" hidden>Exit test</button>
           <div class="player enemy">
             <div class="name">Rival</div>
             <div id="rival" class="hearts"></div>
@@ -78,6 +94,15 @@
         <div class="impact" aria-hidden="true"></div>
         <div class="clash-fx" aria-hidden="true"><i></i><i></i><i></i></div>
         <figure id="cinema" hidden>
+          <button
+            type="button"
+            id="backToArena"
+            title="Back to arena (Esc)"
+            aria-label="Back to arena"
+            hidden
+          >
+            ×
+          </button>
           <canvas aria-hidden="true"></canvas>
           <div id="finisher" hidden></div>
           <figcaption>
@@ -114,6 +139,24 @@
         </button>
       </section>
     </main>
+    <dialog id="locations" aria-labelledby="sceneTitle">
+      <form method="dialog">
+        <button class="close" aria-label="Close">×</button>
+        <h2 id="sceneTitle">Choose arena</h2>
+        <div id="gallery"></div>
+        <div class="testPanel">
+          <h2>Shuffle test</h2>
+          <p>
+            Pick a result and repeat a move to see all seven clips. Tap the
+            result to change it. Starting or leaving practice resets the duel.
+          </p>
+          <div id="tests">
+            <button value="win">Win</button><button value="loss">Loss</button
+            ><button value="draw">Draw</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
     <dialog id="guide" aria-labelledby="guide-title">
       <form method="dialog">
         <button class="close" aria-label="Close">×</button>
@@ -137,9 +180,10 @@
         </p>
         <p class="hint">Use keys 1, 2, and 3 or tap a move.</p>
         <p class="hint">
-          The film button switches between online anime clips and pixel battles.
-          Online clips may flash. Missing clips use the bridge animation.
-          Reduced motion skips playback.
+          Highlights loop until your next move. Tap × or press Escape to return
+          to the arena. The film button switches between online anime clips and
+          pixel battles. Online clips may flash. Missing clips use the arena
+          animation. Reduced motion skips playback.
         </p>
         <button class="primary">Got it</button>
         <button id="tryShield" value="test">Try Shield vs. Blade</button>
